@@ -68,7 +68,7 @@ for name in $HOOK_NAMES; do
   dest="$HOOK_DIR/$name"
   marker="$(marker_for "$name")"
   if [ ! -f "$src" ]; then
-    echo "⚠️  跳過 $name：搵唔到 $src" >&2
+    echo "⚠️  跳過 ${name}：搵唔到 $src" >&2
     continue
   fi
   bash -n "$src" || { echo "FAIL: $src 語法錯（bash -n 紅）" >&2; exit 2; }
