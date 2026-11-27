@@ -209,6 +209,10 @@ SKIP_LOCAL_CI=1 git push                   # 一次性繞過（CI 仍然會跑�
 bash scripts/install-local-hooks.sh --uninstall
 ```
 
+同一支安裝器亦會裝 `commit-msg` hook：commit 前剝走
+`Co-Authored-By: … <noreply@anthropic.com>`，避免 GitHub 把署名對應成
+`claude` contributor（Claude 並非 collaborator，只是署名對應）。
+
 > 本機閘嘅守門探針：`tests/local-ci-guard.bats`（LC-1..LC-8）—— 佢會**按 step 名**雙向對齊 `ci.yml` 同本機
 > runner（CI 有嘅 step 本機冇 → 紅；本機有嘅 CI 冇 → 紅），並用 mutant `LC-M1` 證明「有步驟失敗時整體一定紅」。
 > ⚠️ 對齊只及於 step **名**同 markdownlint glob／doc-drift `--from-date`（由 ci.yml 抽），**唔及於 step body**。
