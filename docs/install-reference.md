@@ -37,7 +37,7 @@ description: |
 
 | 旗標 | 說明 |
 |---|---|
-| `--agent <claude\|pi\|qoder\|all>` | 只裝給指定 agent（可重複；預設全部都裝）。名字錯了會直接 exit 2（不再默默略過） |
+| `--agent <claude\|pi\|qoder\|antigravity\|all>` | 只裝給指定 agent（可重複；預設全部都裝）。名字錯了會直接 exit 2（不再默默略過）。`agy` = `antigravity` 嘅別名 |
 | `--no-agents-dir` | 不裝到 `.agents/` 本機副本 |
 
 ### Source（選擇性）
@@ -77,7 +77,7 @@ description: |
 ### Examples
 
 ```bash
-# 最常見：全域裝給 Claude Code + Pi Agent + Qoder
+# 最常見：全域裝給 Claude Code + Pi Agent + Qoder + Antigravity CLI
 ./install.sh
 
 # 只裝給 Claude Code
@@ -85,6 +85,9 @@ description: |
 
 # 只裝給 Qoder（IDE 使用者記得改用 --local / --target）
 ./install.sh --agent qoder
+
+# 只裝給 Google Antigravity CLI（agy；別名 --agent agy 一樣得）
+./install.sh --agent antigravity
 
 # 裝到當前專案（給整個 repo 用）
 ./install.sh --local
@@ -135,6 +138,11 @@ description: |
 ├── dav-self-compact.host   ← host 綁定檔（內容 = qoder）
 └── dav-self-compact.env    ← 建議：Qoder 用 /context-window 提早開火嘅提示
 
+~/.gemini/config/   ← Antigravity CLI 全域 customization 根
+├── rules/
+│   └── tree_monstor.md   ← always-on rule（frontmatter `trigger: always_on` + include 源碼 AGENTS.md）
+└── skills/   ← per-skill symlink（merge，保留你原有的 skills）
+
 ~/.agents/tree_monstor/   ← 完整副本（排除 .obsidian/.git/.DS_Store）
 ├── AGENTS.md
 ├── SOUL.md
@@ -161,9 +169,43 @@ description: |
 ├── .qoder/
 │   ├── skills/   ← per-skill symlink（Qoder IDE 與 CLI 都讀）
 │   └── agents/   ← per-file symlink
+├── .agents/
+│   ├── rules/
+│   │   └── tree_monstor.md   ← always-on rule（Antigravity CLI／IDE 專案層都讀）
+│   └── skills/   ← per-skill **副本**（Antigravity CLI／IDE 專案層都讀；見下面註 3）
 └── .agents/tree_monstor/
 ```
 
+> **Antigravity CLI（`agy`）嘅位置（實測 v1.5.25 確認）**：
+>
+> | 內容 | 全域 | 專案層 |
+> |---|---|---|
+> | 行為準則（`AGENTS.md`） | `~/.gemini/config/rules/tree_monstor.md` | `<project>/.agents/rules/tree_monstor.md` |
+> | skills | `~/.gemini/config/skills/<name>/`（symlink） | `<project>/.agents/skills/<name>/`（**副本**） |
+> | subagents | `~/.gemini/config/agents/<name>.md` | `<project>/.agents/agents/<name>/` |
+>
+> ⚠️ 三條關鍵細節（唔好憑印象改，全部係實測 v1.5.25 得出）：
+>
+> 1. **rules/*.md 一定要有 frontmatter `trigger: always_on`**，否則 rule 唔會被載入
+>    （實測：冇 frontmatter 嘅 rule 檔 → agent 完全睇唔到）。所以行為準則唔用 symlink，
+>    而係寫一個帶 frontmatter 嘅 rule 檔，內含 `@[label](abs path)` include 源碼 `AGENTS.md`
+>    → 源檔一改即刻生效，唔使重跑安裝。
+> 2. **唔會搶你個 `~/.gemini/config/AGENTS.md`** —— 嗰個位可能已經有你嘅全域規則，
+>    安裝器只會寫自己嘅 `rules/tree_monstor.md`。
+> 3. **專案層嘅 skills 係「副本」而唔係 symlink**：Antigravity 嘅工作區 loader 會
+>    **跳過指向工作區以外嘅 symlink**（實測：symlink → 專案外 = 技能根本唔存在；
+>    symlink → 專案內 = 正常載入）→ 用 symlink 會「表面裝咗、實際唔 work」。
+>    順帶好處：隊友 clone 個 repo 都攞到同一份 skills（symlink 係絕對路徑，
+>    喺隊友機上會變死連結）。全域嗰邊 loader 冇呢個限制 → 用 symlink（即時生效）。
+>    副本帶 `.tree-monstor-managed` marker → 卸載只刪我哋嘅，你自己嘅 skill 目錄唔會郁。
+>    ⚠️ 副本係「安裝當刻」嘅內容 → 改咗源碼要重跑 `./install.sh` 先至同步。
+> 4. **複製時排除本機生成物**（`.venv`／`cache`／`tmp`／`node_modules`／`__pycache__`）
+>    —— `skills/dav-jev-oracle/PoC/cache` 有 49 MB、`PoC/.venv` 有 50 MB+，唔排除的話
+>    每個專案層安裝都會複製幾十 MB 唔使嘅嘢。
+>
+> ⚠️ **subagents 暫時唔裝**：`agents/*.md` 靠 pi 先有嘅 `ctx_status`／`ctx_compact` 工具，
+> Antigravity 冇呢兩個工具 → 裝落去只會令個 subagent 講大話。
+>
 > **Qoder 的 scope 差異（重要）**：
 >
 > | 路徑 | Qoder CLI | Qoder IDE |
@@ -231,6 +273,12 @@ description: |
   你自己寫的 AGENTS.md（或指向別處的 symlink）→ **不動**
 - `~/.qoder/skills/<name>` → 只刪指向本 repo 的 per-skill symlink；
   你自己的 skill → **不動**
+- `~/.gemini/config/rules/tree_monstor.md` → 有 `tree-monstor-loader:DO-NOT-EDIT` marker 才刪；
+  你自己寫的 rule 檔 → **不動**
+- `~/.gemini/config/skills/<name>` → 只刪指向本 repo 的 per-skill symlink；
+  你自己的 skill → **不動**
+- `<project>/.agents/skills/<name>`（專案層副本）→ 只刪帶 `.tree-monstor-managed` marker 的；
+  你自己的 skill 目錄 → **不動**
 
 > **安裝時也不會動你的東西**（Qoder 路徑）：
 >
@@ -242,6 +290,10 @@ description: |
 > | `<project>/AGENTS.md`（指向別處的 symlink） | 跳過 + 警告（不修、不刪） |
 > | `~/.qoder/skills`（指向你自己 skill 目錄的 symlink） | 不合併、不替換 + 警告 |
 > | `~/.qoder/skills/<name>`（指向別處的 symlink） | 跳過 + 警告（**不**重新指向、不刪），其他 skill 照常安裝 |
+> | `~/.gemini/config/rules/tree_monstor.md`（自己寫嘅同名檔） | 覆寫（呢個檔名係本安裝器專用；其他 rule 檔一律不動） |
+> | `~/.gemini/config/skills/<name>`（自己寫嘅同名 skill） | 跳過 + 警告（不覆寫），其他 skill 照常安裝 |
+> | `~/.gemini/config/skills/<name>`（指向別處的 symlink） | 跳過 + 警告（**不**重新指向、不刪） |
+> | `<project>/.agents/skills/<name>`（自己寫嘅同名 skill） | 跳過 + 警告（不覆寫），其他 skill 照常安裝 |
 >
 > ⚠️ 與 Claude／Pi 路徑的差異：Claude／Pi 的同名 skill 若是指向別處的 symlink，
 > 會被「repair」成指向本 repo；**Qoder 路徑不會**——你的 symlink 一律保留，

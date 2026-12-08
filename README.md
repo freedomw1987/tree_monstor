@@ -9,7 +9,7 @@
 > **dav-developer 嘅 CI 完全唔喺 GitHub 跑**（2026-10-27 用戶決策）：改用本機 runner
 > `bash skills/dav-jev-oracle/PoC/run_ci.sh all`（`probes`／`pipeline`／`matrix`／`cleanup-scan`）。
 
-`tree_monstor` 是給 AI coding agents（Claude Code、Pi Agent、Qoder 等）的**工作 SOP + skills**。
+`tree_monstor` 是給 AI coding agents（Claude Code、Pi Agent、Qoder、Google Antigravity CLI 等）的**工作 SOP + skills**。
 本專案嘅專屬術語統一喺 [`docs/glossary_list.md`](docs/glossary_list.md)：新寫嘅文件用表內「術語」欄嘅寫法，
 唔用「勿用寫法」清單入面嘅講法；發現新術語 → A-Z 插入同一張表。
 `install.sh` 把它 expose 到 agent 的讀取路徑（全域或專案層），以 symlink 為主，改源檔即時生效。
@@ -18,7 +18,7 @@
 
 ```bash
 chmod +x install.sh        # 一次性（如果檔案沒執行權限）
-./install.sh               # 全域裝給 Claude Code + Pi Agent + Qoder
+./install.sh               # 全域裝給 Claude Code + Pi Agent + Qoder + Antigravity CLI
 ```
 
 ## 本機開發前置（想在這個 repo 跑測試才需要）
@@ -46,7 +46,7 @@ bats 另外要**釘版 `v1.14.0`**（發行版會漂移）。完整前置、clea
 | `--global` | 裝到 `$HOME`（**預設**） |
 | `--local` | 裝到當前目錄 |
 | `--target <path>` | 裝到指定路徑 |
-| `--agent <claude\|pi\|qoder\|all>` | 只裝給指定 agent（可重複；預設全部都裝） |
+| `--agent <claude\|pi\|qoder\|antigravity\|all>` | 只裝給指定 agent（可重複；預設全部都裝）。`agy` = `antigravity` 嘅別名 |
 | `--uninstall` | 卸載（只刪腳本自己建的檔案/連結） |
 | `--dry-run` | 只印計畫，不實際執行 |
 | `--claude-skills-mode <merge\|replace\|skip>` | `~/.claude/skills` 已存在時的策略（預設 `merge`，保留你原有 skills） |
@@ -57,11 +57,22 @@ bats 另外要**釘版 `v1.14.0`**（發行版會漂移）。完整前置、clea
 ```bash
 ./install.sh --agent claude     # 只裝 Claude Code
 ./install.sh --agent qoder      # 只裝 Qoder
+./install.sh --agent antigravity  # 只裝 Google Antigravity CLI（agy）
 ./install.sh --local            # 裝到當前專案
 ./install.sh --dry-run          # 先預覽會做什麼
 ./install.sh --uninstall        # 卸載全域安裝
 ```
 
+> **Antigravity 使用者注意**：Antigravity CLI（`agy`）嘅 customization 根喺
+> `~/.gemini/config/`（全域）／`<專案>/.agents/`（專案層）。行為準則用
+> `rules/tree_monstor.md`（always-on rule，內含指向源碼 `AGENTS.md` 嘅 include），
+> **唔會**搶你個 `~/.gemini/config/AGENTS.md`；全域嘅 skills 逐個 symlink 合併入
+> `~/.gemini/config/skills/`，你原有嘅 skills 保留。
+> ⚠️ 專案層嘅 skills 係**副本**而唔係 symlink（Antigravity 嘅工作區 loader 會跳過
+> 指向工作區以外嘅 symlink）→ 改咗源碼要重跑 `./install.sh` 先至同步。
+> ⚠️ subagents 暫時唔裝（`agents/*.md` 靠 pi 先有嘅 `ctx_status`／`ctx_compact` 工具）。
+> 完整細節 → [docs/install-reference.md](docs/install-reference.md)
+>
 > **Qoder 使用者注意**：Qoder 的 **IDE 只讀專案層 `AGENTS.md`**（在工作區內搜尋 `**/AGENTS.md`），
 > 讀不到使用者層的 `~/.qoder/AGENTS.md`；但 **Qoder CLI 會讀 `~/.qoder/AGENTS.md`**。
 > 所以要給 IDE 用請跑 `./install.sh --local`（或 `--target <專案>`）；

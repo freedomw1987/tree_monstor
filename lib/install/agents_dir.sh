@@ -13,6 +13,13 @@
 # Reads:
 #   SOURCE_DIR, TARGET_ROOT, DIR_AGENTS
 
+# 複製時一律排除嘅名（空格分隔）。
+# ⚠️ 「cache」「tmp」「.venv」「node_modules」「__pycache__」全部係**本機生成物**
+#    （例：skills/dav-jev-oracle/PoC/cache 有 12,535 個檔／49 MB，PoC/.venv 50 MB+）
+#    → 唔排除的話，每次安裝都會複製幾十 MB 唔使嘅嘢落去。
+# ⚠️ rsync 係**逐名比對**（唔係 glob 前綴）→ 唔會誤傷 `cache-fixtures/`。
+COPY_EXCLUDES=".obsidian .git .DS_Store .venv node_modules __pycache__ .pytest_cache cache tmp"
+
 # Anything matching these name patterns is skipped during copy.
 # Used for the .agents/ snapshot (we never symlink that — it's a real copy).
 should_exclude() {
@@ -23,13 +30,16 @@ should_exclude() {
   esac
 }
 
-# ensure_copy_tree <src_dir> <dst_dir>
+# ensure_copy_tree <src_dir> <dst_dir> [extra_excludes]
 # Copies src_dir into dst_dir, skipping excluded names anywhere in the tree.
 # Idempotent: re-runs overwrite existing files but skip excluded ones.
+#
+# 預設排除 COPY_EXCLUDES（見上）；extra_excludes = 額外排除嘅名（空格分隔，可空）。
 # REGRESSION-GUARD PROBE: copy-with-exclude
 ensure_copy_tree() {
   local src="$1"
   local dst="$2"
+  local extra="${3:-}"
 
   if [[ ${DRY_RUN:-0} -eq 1 ]]; then
     log_dry "cp -R (filtered) $src -> $dst"
@@ -38,20 +48,33 @@ ensure_copy_tree() {
 
   mkdir -p "$dst"
 
+  # 排除名單：COPY_EXCLUDES + 額外（extra）
+  local excludes=()
+  local e
+  # ⚠️ 故意用 word splitting（兩者都係空格分隔嘅 pattern 清單）→ SC2086 豁免
+  # shellcheck disable=SC2086
+  for e in $COPY_EXCLUDES $extra; do
+    excludes+=("$e")
+  done
+
   # Use rsync if available; fall back to cp+rm. rsync is faster and clearer.
   if command -v rsync >/dev/null 2>&1; then
-    rsync -a --prune-empty-dirs \
-      --exclude='.obsidian' --exclude='.obsidian/**' \
-      --exclude='.git'      --exclude='.git/**' \
-      --exclude='.DS_Store' --exclude='.DS_Store/**' \
-      "$src/" "$dst/"
+    local rsync_args=(-a --prune-empty-dirs)
+    for e in "${excludes[@]}"; do
+      rsync_args+=("--exclude=$e" "--exclude=$e/**")
+    done
+    rsync "${rsync_args[@]}" "$src/" "$dst/"
   else
     # Fallback: copy everything then remove excluded from dst.
     cp -R "$src/." "$dst/"
-    find "$dst" \( -name .obsidian -o -name .git -o -name .DS_Store \) -prune -exec rm -rf {} +
+    local find_names=()
+    for e in "${excludes[@]}"; do
+      find_names+=(-name "$e")
+    done
+    find "$dst" \( "${find_names[@]}" \) -prune -exec rm -rf {} +
   fi
 
-  log_ok "copied tree: $src -> $dst (excluding .obsidian, .git, .DS_Store)"
+  log_ok "copied tree: $src -> $dst (excluding ${excludes[*]})"
 }
 
 # REGRESSION-GUARD PROBE: agents-dir-copy

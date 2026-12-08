@@ -28,7 +28,7 @@ readonly VERSION="0.1.0"
 MODE="global"          # global | local | target
 TARGET_DIR=""          # set when MODE=target
 SOURCE_DIR=""          # set via --source or auto-detected
-AGENTS=("claude" "pi" "qoder")  # default: every supported agent
+AGENTS=("claude" "pi" "qoder" "antigravity")  # default: every supported agent
 AGENT_REQ=()           # explicitly requested agents (--agent); may be empty
 AGENT_REQ_ALL=0        # 1 = --agent all was given
 INSTALL_AGENTS_DIR=1   # 1 = yes, 0 = no
@@ -44,6 +44,7 @@ CLAUDE_SKILLS_MODE="merge"  # merge | replace | skip
 readonly DIR_CLAUDE=".claude"
 readonly DIR_PI=".pi"
 readonly DIR_QODER=".qoder"
+readonly DIR_ANTIGRAVITY=".gemini"  # Antigravity CLI 全域 customization 根：~/.gemini/config/
 readonly DIR_AGENTS=".agents"
 
 # Loader marker 用來識別被本腳本管理的檔案
@@ -52,7 +53,15 @@ readonly LOADER_MARKER="tree-monstor-loader:DO-NOT-EDIT-START"
 readonly LOADER_END_MARKER="tree-monstor-loader:DO-NOT-EDIT-END"
 
 # 已知 agent 列表（驗證用；也是 `--agent all` 的展開來源）
-readonly KNOWN_AGENTS=("claude" "pi" "qoder")
+readonly KNOWN_AGENTS=("claude" "pi" "qoder" "antigravity")
+
+# agent 別名 → 正名（`agy` = Antigravity CLI 個 binary 名）
+agent_alias() {
+  case "$1" in
+    agy) printf '%s\n' "antigravity" ;;
+    *)   printf '%s\n' "$1" ;;
+  esac
+}
 
 # ---------- Source the lib/ helpers ----------
 # Order matters: logging first (others depend on it), then paths/symlink,
@@ -69,6 +78,8 @@ source "$_PROJ_ROOT/lib/install/sop.sh"
 source "$_PROJ_ROOT/lib/install/agents.sh"
 # shellcheck source=lib/install/agents_dir.sh
 source "$_PROJ_ROOT/lib/install/agents_dir.sh"
+# shellcheck source=lib/install/antigravity.sh
+source "$_PROJ_ROOT/lib/install/antigravity.sh"
 
 # ---------- Help ----------
 print_help() {
@@ -84,8 +95,9 @@ ${C_BOLD}Scope (pick one):${C_RESET}
   --target <path>     Install to a specific directory
 
 ${C_BOLD}Selection:${C_RESET}
-  --agent <claude|pi|qoder|all>
+  --agent <claude|pi|qoder|antigravity|all>
                      Limit to specific agent(s); repeatable (default: all)
+                     'agy' is accepted as an alias for 'antigravity'
   --no-agents-dir     Skip the local ~/.agents/ copy
 
 ${C_BOLD}Source:${C_RESET}
@@ -112,6 +124,7 @@ ${C_BOLD}Examples:${C_RESET}
   ./install.sh --local                  # Project-level install
   ./install.sh --agent claude           # Only Claude Code
   ./install.sh --agent qoder            # Only Qoder
+  ./install.sh --agent antigravity      # Only Google Antigravity CLI (agy)
   ./install.sh --target ~/proj/foo      # Specific directory
   ./install.sh --dry-run                # Preview what would happen
   ./install.sh --uninstall --local      # Remove project-level install
@@ -133,6 +146,8 @@ parse_args() {
       --agent)
         agent_arg="${2:-}"
         [[ -z "$agent_arg" ]] && { log_err "--agent requires a name"; exit 2; }
+        # 別名正規化（agy → antigravity），正規化之後再驗名
+        agent_arg="$(agent_alias "$agent_arg")"
         if [[ "$agent_arg" == "all" ]]; then
           AGENT_REQ_ALL=1
         else
@@ -336,6 +351,23 @@ print_plan() {
           log_plan "$TARGET_ROOT/.qoder/agents/*.md (merge: per-agent symlinks)"
         fi
         ;;
+      antigravity)
+        # Antigravity CLI 嘅 customization 根：
+        #   全域   → ~/.gemini/config/   （rules/ + skills/）
+        #   專案層 → <project>/.agents/  （rules/ + skills/）
+        # ⚠️ 行為準則用 rules/tree_monstor.md（always-on rule + include 源碼 AGENTS.md），
+        #    唔係直接擺 ~/.gemini/config/AGENTS.md —— 嗰個位可能已經有使用者自己嘅
+        #    全域規則，唔可以靜靜哋換走。
+        if [[ "$MODE" == "global" ]]; then
+          log_plan "$TARGET_ROOT/.gemini/config/rules/tree_monstor.md (always-on rule; includes source AGENTS.md)"
+          log_plan "$TARGET_ROOT/.gemini/config/skills/ (merge: per-skill symlinks)"
+        else
+          log_plan "$TARGET_ROOT/.agents/rules/tree_monstor.md (always-on rule; includes source AGENTS.md)"
+          # 專案層用「複製」：Antigravity 嘅工作區 loader 會跳過指向工作區以外嘅 symlink
+          log_plan "$TARGET_ROOT/.agents/skills/ (copy: Antigravity ignores symlinks pointing outside the workspace)"
+        fi
+        log_plan "note: subagents skipped (agents/*.md depend on pi-only tools ctx_status/ctx_compact)"
+        ;;
     esac
   done
   if [[ $INSTALL_AGENTS_DIR -eq 1 ]]; then
@@ -358,6 +390,9 @@ do_uninstall() {
         ;;
       qoder)
         uninstall_qoder
+        ;;
+      antigravity)
+        uninstall_antigravity
         ;;
       *) log_warn "Unknown agent '$agent' — skipping"; ;;
     esac
@@ -744,6 +779,9 @@ main() {
         ;;
       qoder)
         install_qoder
+        ;;
+      antigravity)
+        install_antigravity
         ;;
       *)      log_warn "Unknown agent '$agent' — skipping"; ;;
     esac

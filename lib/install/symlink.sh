@@ -203,7 +203,10 @@ ensure_file() {
   local content="$2"
 
   if [[ -f "$path" ]] && [[ ! -L "$path" ]]; then
-    if [[ "$(cat "$path")" == "$content" ]]; then
+    # ⚠️ 兩邊都要同樣正規化（command substitution 會去掉行尾換行）——
+    #    否則「檔案有尾換行、內容冇」嘅比較會永遠唔相等 → 每次都報
+    #    「will overwrite」（假嘅非冪等）。
+    if [[ "$(cat "$path")" == "$(printf '%s' "$content")" ]]; then
       log_ok "file OK: $path"
       return 0
     fi
