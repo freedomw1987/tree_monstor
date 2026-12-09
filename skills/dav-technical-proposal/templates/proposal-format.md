@@ -10,11 +10,11 @@ description: dav-technical-proposal 的「Technical Proposal markdown 產出模�
 > ⚠️ 括號位寫法已用書面語示例 → 填入內容要保持同一語體（禁用字眼對照 `reference.md` §8）。
 > ⚠️ **敘述內容用列表；資料表可以用表格**（術語表、模組對照、環境規格、排期等需要同列比較嘅）→ 規則見 `reference.md` §5 表格使用。
 > ⚠️ **Mermaid 內嘅佔位符用「〔…〕」**（唔可以用 `<>`，會被當 HTML 標籤；見 `diagrams.md` §3）。
-> ⚠️ 每張圖前加一行 `**圖 N — <圖名>**`；圖檔放 `docs/proposal/assets/<client>-<project>/`。
+> ⚠️ 每張圖前加一行 `**圖 N — <圖名>**`；圖檔放 `docs/proposal/assets/<client>-<project>/`（路徑只寫工作版）。
 > ⚠️ **成品要自足**：唔准寫「詳見其他文件／參見附件／如前所述」叫客戶去睇另一份文件，細節直接寫喺正文。
 > ⚠️ **1.6 Glossary 交付版必留**：列齊方案書內全部專有名詞縮寫，每條都要喺正文有用到。
 > ⚠️ **骨架可擴充**：投標文件要求嘅章節（公司簡介／案例／認證）插喺指定位置；插完要重編所有章節號、圖號同正文交叉引用（同步清單見 `delivery.md` §3）。
-> ⚠️ **要交 Word／PDF** → 由 Markdown 產出，唔准手改 docx（管線見 `delivery.md` §2）。
+> ⚠️ **要交 Word／PDF** → 由 Markdown 產出，唔准手改 docx；交付版圖用 archify 截圖、唔貼 code block、唔印路徑（見 `delivery.md` §2／`diagrams.md` §4）。
 
 ## 工作版骨架：docs/proposal/<client>-<project>-<year>-technical-proposal.md
 
@@ -170,7 +170,7 @@ graph TB
 
 ### 2.5 System Function Screenshots（系統功能畫面）
 
-- **<介面名>**：<一句功能說明>；圖檔：<路徑或存放位置>
+- **<介面名>**：<一句功能說明>；圖檔：<路徑或存放位置（只寫工作版）>
 
 <!-- 冇原型或畫面時，改用以下寫法（唔准自己生成假圖）：
 ### 2.5 System Function Screenshots（系統功能畫面）
@@ -249,7 +249,9 @@ graph LR
 
 ## 交付版差異：docs/proposal/<client>-<project>-<year>-technical-proposal-delivery.md
 
-- 同工作版**同一結構、同一章節編號**，只差四樣：
+- 同工作版**同一結構、同一章節編號**，只差五樣：
+  - 圖換成 archify 截圖引用：`![圖 N — <圖名>](assets/<client>-<project>/fig-<N>-<slug>-archify.png)`
+    刪走 mermaid code block 同所有「圖檔：／互動圖：」路徑文字（見 `diagrams.md` §4／§5）
   - 刪走「待確認（內部用，交付版刪走）」整段
   - 刪走所有 `<!-- 內部：… -->` 註記 ＋ 所有 `<>` 括號位 ＋ 內部金額
   - 清走外部文件依賴（「詳見其他文件／參見附件／SOW Item N」式引用要改寫成正文內容）

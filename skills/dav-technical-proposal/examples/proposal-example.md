@@ -6,6 +6,7 @@ description: dav-technical-proposal 的「Technical Proposal 實例拆解」附�
 # 實例：Technical Proposal 拆解
 
 > ⚠️ 本檔係**通用化示例**（假設客戶「示例零售集團」、項目「會員 App 改版」），唔係任何真實客戶內容 —— 用嚟示範寫法，唔可以直接交畀客。
+> ⚠️ 圖示：工作版保留 mermaid code block；**交付版 Word／PDF 改用 archify 靜態截圖，且唔印圖檔／互動版路徑**（見 `diagrams.md` §4／§5）。
 > 對應 skill：`dav-technical-proposal`
 
 ## 場景
@@ -199,8 +200,8 @@ graph TB
 
 ### 2.5 System Function Screenshots（系統功能畫面）
 
-- **門市對賬（平板）**：店員掃描會員 QR code 後錄入消費金額並提交；圖檔：`docs/proposal/assets/pos-reconcile.png`（待原型定稿後更新）。
-- **差異報表（桌面網頁）**：營運檢視逐筆對賬結果並處理異常；圖檔：`docs/proposal/assets/reconcile-report.png`（待原型定稿後更新）。
+- **門市對賬（平板）**：店員掃描會員 QR code 後錄入消費金額並提交；圖檔：`docs/proposal/assets/pos-reconcile.png`（待原型定稿後更新）—— 此路徑只寫工作版。
+- **差異報表（桌面網頁）**：營運檢視逐筆對賬結果並處理異常；圖檔：`docs/proposal/assets/reconcile-report.png`（待原型定稿後更新）—— 此路徑只寫工作版。
 
 ### 2.6 Data Migration（數據遷移）
 

@@ -1,6 +1,6 @@
 ---
 name: dav-technical-proposal-delivery
-description: dav-technical-proposal 的「交付版淨稿／Word 同 PDF 產出管線／改版同步清單／交付自查」附件。
+description: dav-technical-proposal 的「交付版淨稿／Word 同 PDF 產出管線（圖用 archify 截圖、唔印路徑）／改版同步清單／交付自查」附件。
 ---
 
 # Dav Technical Proposal — 交付與產出
@@ -15,6 +15,7 @@ description: dav-technical-proposal 的「交付版淨稿／Word 同 PDF 產出�
   - 「待確認清單」整段（含表頭、說明段）
   - 所有內部註記（`<!-- 內部：… -->`、`<!-- Internal: … -->`）
   - 所有 `<>` 括號位（內部術語、待補資料）
+  - 圖檔路徑註記（「圖檔：`assets/…`」）同互動圖 HTML 檔名／路徑 —— 交付版 Markdown／Word／PDF 一律唔出現（路徑只留工作版）
   - 內部金額與商業條款（報價、licence 金額、供應商報價）—— 即使喺註記內都要刪
   - 工作版交叉說明（「交付版另存為 `xxx.md`」「本版已刪除待確認」）→ 改成交付版自己嘅說明（版本號、日期、對客定位）
 - **必改寫** — 未確認但對客有風險者，喺交付版改寫成 Assumption 條文，例：「非功能指標將於詳細設計階段，經雙方確認後定案。」
@@ -27,6 +28,11 @@ description: dav-technical-proposal 的「交付版淨稿／Word 同 PDF 產出�
 ## §2 Word／PDF 產出（Markdown → docx）
 
 - **Markdown 係 source of truth** — docx／pdf 由 Markdown 產出；改稿只改 Markdown，然後重出；唔准手改 docx，否則兩版會唔一致
+- **交付版圖源＝archify 截圖** — docx／pdf 嘅圖段落指向 `assets/<client>-<project>/fig-<N>-<slug>-archify.png`
+  - 匯出法見 `diagrams.md` §4；**唔用 Mermaid 匯出圖**；未裝 archify 先退回 Mermaid PNG
+  - 圖說寫「圖 N — 名稱」；**圖下唔印路徑**（pandoc 只嵌圖，唔會印引用路徑，所以要確保 Markdown 冇「圖檔：…」路徑行）
+  - 交付版 Markdown 已把 mermaid code block 換成圖片引用（否則 docx 會出現 Mermaid 源碼文字）
+  - 產出前檢查：交付版 .md 全文 grep 冇 mermaid code block（三個反引號加 `mermaid`）、冇 `assets/`／`.html` 路徑文字
 - **管線（3 步）**
   1. `pandoc` → docx：`--from=markdown+pipe_tables+link_attributes`、加 TOC、圖用 `![alt](path){width=Xin}`、資源路徑指向方案書目錄
   2. docx XML 修補（頁面尺寸、表格欄寬、橫向頁）
@@ -49,7 +55,7 @@ description: dav-technical-proposal 的「交付版淨稿／Word 同 PDF 產出�
 - **改責任邊界／架構** — 正文 ＋ Mermaid 圖內文字 ＋ 圖例 ＋ Archify 候選 ＋ 互動圖說明，一齊改；圖同正文唔一致以正文為準
 - **全語言轉換（中↔英）** — 正文、表格、圖說、圖例、Mermaid 節點／邊標籤、術語表、待確認清單、內部註記、文件抬頭、章節括號標題，全部要轉；轉完用 grep 掃殘留字元
 - **改數字／規格** — 搜全部出現位置（正文、表格、圖內文字、圖說、待確認表）
-- **圖檔改名／重出** — 圖檔名同「圖 N」對應；重出後驗來源同資產一致
+- **圖檔改名／重出** — 圖檔名同「圖 N」對應；重出後驗來源同資產一致；Mermaid 圖檔、archify 截圖、互動 HTML 三個都要跟同一編號重出，並更新交付版圖段落指向嘅 PNG
 
 ## §4 交付自查（腳本化，交稿前跑一次）
 
@@ -58,7 +64,8 @@ description: dav-technical-proposal 的「交付版淨稿／Word 同 PDF 產出�
 - **表格** — 每張表各行列數一致；欄標題自我解釋；欄數 ≤6
 - **術語表** — 每條術語正文都有用到（逐條核對，唔好淨靠目測）
 - **交付版乾淨度** — 冇待確認段、冇內部註記、冇金額、冇外部依賴、冇舊語言字元
-- **圖** — 每張圖有「圖 N — 名稱」、節點名同正文一致、圖後有文字解說；圖檔引用全部存在
-- **圖檔一致性** — 由 Markdown 重新渲染 Mermaid，比對 SVG／PNG 資產（MD5 或 viewBox 比例）
-- **Word（如果有出）** — 圖數＝預期、表格數＝預期、頁向正確（直向 + 橫向）、頁面全部 A4
+- **圖** — 每張圖有「圖 N — 名稱」、節點名同正文一致、圖後有文字解說；圖檔引用全部存在；交付版圖源係 archify 截圖（或退回 Mermaid PNG），唔係 Mermaid 匯出圖
+- **圖檔一致性** — 由 Markdown 重新渲染 Mermaid，比對 SVG／PNG 資產（MD5 或 viewBox 比例）；archify PNG 同互動 HTML 內容一致
+- **交付版路徑乾淨** — 交付版 md／docx／pdf 全文冇 `assets/`、`.html`、`圖檔：` 式路徑文字；冇 mermaid code block 殘留
+- **Word（如果有出）** — 圖數＝預期、表格數＝預期、頁向正確（直向 + 橫向）、頁面全部 A4、圖係 archify 截圖版本
 - **產出物清單** — 工作版 Markdown ＋ 交付版 Markdown ＋ 圖檔目錄 ＋（可選）兩份 docx／pdf，全部喺 `docs/proposal/` 之下
