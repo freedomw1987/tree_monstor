@@ -67,7 +67,8 @@ description: dav-technical-proposal 的「核心維度／成熟度 gate／章節
 - **2.2.2 Functional Modules** — 每個模組寫「做咩 ＋ 包含咩功能 ＋ 對應使用者角色」；模組名同 1.3 範圍對得上
 - **2.2.3 Technical Stack and Framework** — 每項技術寫「點解揀佢 ＋ 限制條件」；冇理由嘅技術唔好列
 - **2.3 Non Functional Requirement** — 效能／可用性／安全／可擴展／合規；可量度就寫數字，未確認就標「待確認」；**基準數據要同時寫明限制**（測試條件、唔構成 SLA、最終值點定）
-- **2.4 Infrastructure Requirement** — 環境類型、資源規格（伺服器角色／最低資源用表格）、網絡與安全要求、第三方服務依賴、邊個提供；**附基礎設施拓撲圖（draw.io `.drawio`；見 `diagrams.md` §3a）**
+- **2.4 Infrastructure Requirement** — 環境類型、資源規格（伺服器角色／最低資源用表格）、網絡與安全要求、第三方服務依賴、邊個提供；
+  **附基礎設施拓撲圖（draw.io `.drawio`；見 `diagrams.md` §3a）**
 - **2.6.3 Migration Process** — 遷移步驟 ＋ 每步產出 ＋ 驗證點；**附遷移流程圖**（Mermaid；要講對賬時序先用 `sequenceDiagram`）
 - **3.1 Project Organization Structure** — 角色 ＋ 職責（用戶唔要求就唔加投入方式／模組對應欄）
 - **3.2 Project Tentative Schedule** — Phase ＋ milestone ＋ 暫定工期；必寫「暫定」並註明依賴前提

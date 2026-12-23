@@ -14,7 +14,8 @@ description: dav-technical-proposal 的「Technical Proposal markdown 產出模�
 > ⚠️ **成品要自足**：唔准寫「詳見其他文件／參見附件／如前所述」叫客戶去睇另一份文件，細節直接寫喺正文。
 > ⚠️ **1.6 Glossary 交付版必留**：列齊方案書內全部專有名詞縮寫，每條都要喺正文有用到。
 > ⚠️ **骨架可擴充**：投標文件要求嘅章節（公司簡介／案例／認證）插喺指定位置；插完要重編所有章節號、圖號同正文交叉引用（同步清單見 `delivery.md` §3）。
-> ⚠️ **要交 Word／PDF** → 由 Markdown 產出，唔准手改 docx；交付版圖用 draw.io／Mermaid 匯出 PNG、唔貼 code block、唔印路徑（見 `delivery.md` §2／`diagrams.md` §4）。
+> ⚠️ **要交 Word／PDF** → 由 Markdown 產出，唔准手改 docx；交付版圖用 draw.io／Mermaid 匯出 PNG、
+> 唔貼 code block、唔印路徑（見 `delivery.md` §2／`diagrams.md` §4）。
 
 ## 工作版骨架：docs/proposal/<client>-<project>-<year>-technical-proposal.md
 
