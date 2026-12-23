@@ -15,8 +15,8 @@ description: dav-technical-proposal 的「核心維度／成熟度 gate／章節
   - 交付版：淨稿（剔走待確認、內部註記、括號位）→ `docs/proposal/<client>-<project>-<year>-technical-proposal-delivery.md`
 - **命名** — `<client>-<project>-<year>`，例：`wynn-ai-muse-2026-technical-proposal.md`
 - **語言** — 跟目標客戶／報價文件語言；用戶可指定；中文內文一律書面語（§9）；對話同提問可用口語
-- **圖檔** — 需圖檔（png／svg）或互動式架構圖（html）時，放 `docs/proposal/assets/<client>-<project>/`；檔名同方案書內嘅「圖 N」對應
-  - **路徑註記只寫工作版**（交付版 Markdown／Word／PDF 唔寫）；交付版圖用 archify 截圖（見 `diagrams.md` §4／§5）
+- **圖檔** — 需圖檔（`.drawio` 源檔 ＋ 匯出 png／svg／pdf）或互動式架構圖（html）時，放 `docs/proposal/assets/<client>-<project>/`；檔名同方案書內嘅「圖 N」對應
+  - **路徑註記只寫工作版**（交付版 Markdown／Word／PDF 唔寫）；交付版圖用 draw.io／Mermaid 匯出 PNG（見 `diagrams.md` §4）
 - **章節標題** — 保留客戶／投標慣用英文標題 ＋ 中文對照，例：`## 1. Project Background（項目背景）`；**交付版若全文改用單一語言，就去掉括號對照**
 - **投標文件帶入章節** — 客戶投標文件通常要求公司簡介／組織架構／認證／案例／客戶名單；呢啲章節用招標原文（唔翻譯、唔改寫），放喺方案書指定位置
 
@@ -62,13 +62,13 @@ description: dav-technical-proposal 的「核心維度／成熟度 gate／章節
 - **1.4 Assumption** — 三類必寫：環境與資源／範圍與計算基準／商業與技術假設；另加通用條款「任何未於本文件列明之服務或功能均不包含於本次交付範圍」
 - **1.5 Out of Scope** — 明確不做項（至少 2-3 條）
 - **2.1 System Technical Architecture** — 分層（前端／後端／整合／基建）＋ 資料流 ＋ 對外接口 ＋ **責任邊界段**（邊個提供邊啲、邊啲喺邊個平台納管）
-  - **附系統架構圖**（`graph TB`；見 `diagrams.md`）；唔用 ASCII 框圖
-- **2.2.1 User Surface** — 使用者類型 ＋ 各自入口與裝置 ＋ 主要操作路徑；可附主要操作流程圖（方向按可讀性定）
+  - **附系統架構圖**（**draw.io `.drawio`**；見 `diagrams.md` §3a）；唔用 ASCII 框圖
+- **2.2.1 User Surface** — 使用者類型 ＋ 各自入口與裝置 ＋ 主要操作路徑；可附主要操作流程圖（Mermaid；方向按可讀性定）
 - **2.2.2 Functional Modules** — 每個模組寫「做咩 ＋ 包含咩功能 ＋ 對應使用者角色」；模組名同 1.3 範圍對得上
 - **2.2.3 Technical Stack and Framework** — 每項技術寫「點解揀佢 ＋ 限制條件」；冇理由嘅技術唔好列
 - **2.3 Non Functional Requirement** — 效能／可用性／安全／可擴展／合規；可量度就寫數字，未確認就標「待確認」；**基準數據要同時寫明限制**（測試條件、唔構成 SLA、最終值點定）
-- **2.4 Infrastructure Requirement** — 環境類型、資源規格（伺服器角色／最低資源用表格）、網絡與安全要求、第三方服務依賴、邊個提供；**附基礎設施拓撲圖**
-- **2.6.3 Migration Process** — 遷移步驟 ＋ 每步產出 ＋ 驗證點；**附遷移流程圖**（要講對賬時序先用 `sequenceDiagram`）
+- **2.4 Infrastructure Requirement** — 環境類型、資源規格（伺服器角色／最低資源用表格）、網絡與安全要求、第三方服務依賴、邊個提供；**附基礎設施拓撲圖（draw.io `.drawio`；見 `diagrams.md` §3a）**
+- **2.6.3 Migration Process** — 遷移步驟 ＋ 每步產出 ＋ 驗證點；**附遷移流程圖**（Mermaid；要講對賬時序先用 `sequenceDiagram`）
 - **3.1 Project Organization Structure** — 角色 ＋ 職責（用戶唔要求就唔加投入方式／模組對應欄）
 - **3.2 Project Tentative Schedule** — Phase ＋ milestone ＋ 暫定工期；必寫「暫定」並註明依賴前提
 - **表格使用（敘述用列表、可比較用表格）** — 敘述性內容（背景、目標、假設、Out of Scope、原則、限制、段落說明）一律用列表；同一組資料只要有多個項目且需要同列比較，就用表格呈現
@@ -120,9 +120,9 @@ description: dav-technical-proposal 的「核心維度／成熟度 gate／章節
 - 2.1 有分層 ＋ 資料流 ＋ 責任邊界；2.2.1 有使用者與入口；2.2.2 每模組有「做咩 ＋ 包含咩 ＋ 角色」
 - 2.2.3 同 2.3 每項都寫「點解 ＋ 限制」；基準數據附測試條件同限制；無量度者已標待確認
 - 2.4 講明邊個提供環境與資源（伺服器角色／最低資源用表格）
-- 架構圖類（2.1／2.4／2.6.3）有圖；圖種同章節對得上；互動圖與 Mermaid 一致
-- 圖內節點名同正文一致；每張圖有「圖 N — 名稱」標題；已過 Mermaid 語法防錯（工作版）
-- 交付版圖源係 archify 截圖（未裝先退回 Mermaid PNG）；交付版（md／docx／pdf）冇圖檔或互動版路徑文字
+- 架構圖類（2.1／2.4）有 draw.io `.drawio` 圖、流程圖類（2.2.1／2.6.3）有 Mermaid 圖；圖種同章節對得上
+- 圖內節點名同正文一致；每張圖有「圖 N — 名稱」標題；架構圖過 draw.io 寫法規則、流程圖過 Mermaid 防錯
+- 交付版圖源係 draw.io／Mermaid 匯出 PNG；交付版（md／docx／pdf）冇圖檔或互動版路徑文字
 - 2.5 同 2.6 按 §6 規則處理（有待補清單或「不適用 ＋ 原因」）
 - 3.1 角色與職責齊；3.2 有 phase／milestone／暫定工期同前提
 - 中文內文逐句書面語（對照 §8 禁用字眼）；專有名詞保留英文

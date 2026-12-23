@@ -9,12 +9,12 @@ description: dav-technical-proposal 的「Technical Proposal markdown 產出模�
 > 用法：工作版填齊所有 `<>` 括號位；交付版刪走「待確認清單」段、所有內部註記、所有 `<>` 括號位。
 > ⚠️ 括號位寫法已用書面語示例 → 填入內容要保持同一語體（禁用字眼對照 `reference.md` §8）。
 > ⚠️ **敘述內容用列表；資料表可以用表格**（術語表、模組對照、環境規格、排期等需要同列比較嘅）→ 規則見 `reference.md` §5 表格使用。
-> ⚠️ **Mermaid 內嘅佔位符用「〔…〕」**（唔可以用 `<>`，會被當 HTML 標籤；見 `diagrams.md` §3）。
+> ⚠️ **圖內佔位符用「〔…〕」**：Mermaid 唔可以用 `<>`（會被當 HTML 標籤），draw.io 換行寫 `&lt;br&gt;`（見 `diagrams.md` §3a／§3b）。
 > ⚠️ 每張圖前加一行 `**圖 N — <圖名>**`；圖檔放 `docs/proposal/assets/<client>-<project>/`（路徑只寫工作版）。
 > ⚠️ **成品要自足**：唔准寫「詳見其他文件／參見附件／如前所述」叫客戶去睇另一份文件，細節直接寫喺正文。
 > ⚠️ **1.6 Glossary 交付版必留**：列齊方案書內全部專有名詞縮寫，每條都要喺正文有用到。
 > ⚠️ **骨架可擴充**：投標文件要求嘅章節（公司簡介／案例／認證）插喺指定位置；插完要重編所有章節號、圖號同正文交叉引用（同步清單見 `delivery.md` §3）。
-> ⚠️ **要交 Word／PDF** → 由 Markdown 產出，唔准手改 docx；交付版圖用 archify 截圖、唔貼 code block、唔印路徑（見 `delivery.md` §2／`diagrams.md` §4）。
+> ⚠️ **要交 Word／PDF** → 由 Markdown 產出，唔准手改 docx；交付版圖用 draw.io／Mermaid 匯出 PNG、唔貼 code block、唔印路徑（見 `delivery.md` §2／`diagrams.md` §4）。
 
 ## 工作版骨架：docs/proposal/<client>-<project>-<year>-technical-proposal.md
 
@@ -70,38 +70,32 @@ description: dav-technical-proposal 的「Technical Proposal markdown 產出模�
 - **資料流**：<主要資料由邊度流去邊度、關鍵處理步驟>
 - **對外接口**：<接口類型、數量、對象>
 
-- **圖 1 — 系統架構圖**
+- **圖 1 — 系統架構圖**（draw.io；源檔存 `docs/proposal/assets/<client>-<project>/fig-1-system-architecture.drawio`，可匯出 png／svg／pdf）
 
-```mermaid
-graph TB
-    subgraph fe["前端層"]
-        ui["〔前端層組件〕<br/>〔職責〕"]
-    end
-    subgraph be["後端層"]
-        svc["〔後端服務〕<br/>〔職責〕"]
-    end
-    subgraph intl["整合層"]
-        adapter["〔整合介面〕<br/>〔對接對象〕"]
-    end
-    subgraph base["基建層"]
-        data[("〔資料庫或儲存〕<br/>〔用途〕")]
-    end
-    ext["〔外部系統〕"]
-    ui --> svc
-    svc --> adapter --> ext
-    svc --> data
-    classDef cFe fill:#e7f5ff,stroke:#1971c2,color:#000
-    classDef cBe fill:#d3f9d8,stroke:#2f9e44,color:#000
-    classDef cInt fill:#fff4e6,stroke:#e67700,color:#000
-    classDef cBase fill:#f8f9fa,stroke:#868e96,color:#000
-    classDef cExt fill:#f3d9fa,stroke:#862e9c,color:#000
-    class ui cFe
-    class svc cBe
-    class adapter cInt
-    class data cBase
-    class ext cExt
+```xml
+<mxfile host="app.diagrams.net">
+  <diagram name="圖 1 系統架構圖">
+    <mxGraphModel dx="1422" dy="798" grid="1" page="1" pageWidth="1169" pageHeight="826">
+      <root>
+        <mxCell id="0"/><mxCell id="1" parent="0"/>
+        <!-- 分層容器：前端／後端／整合／基建各一個 container，子節點 parent 指向容器 id -->
+        <mxCell id="fe" value="前端層" style="rounded=0;container=1;fillColor=none;strokeColor=#1971c2;verticalAlign=top;" vertex="1" parent="1"><mxGeometry x="40" y="40" width="1080" height="130" as="geometry"/></mxCell>
+        <mxCell id="ui" value="〔前端層組件〕&lt;br&gt;〔職責〕" style="rounded=1;whiteSpace=wrap;fillColor=#e7f5ff;strokeColor=#1971c2;" vertex="1" parent="fe"><mxGeometry x="40" y="50" width="200" height="60" as="geometry"/></mxCell>
+        <mxCell id="svc" value="〔後端服務〕&lt;br&gt;〔職責〕" style="rounded=1;whiteSpace=wrap;fillColor=#d3f9d8;strokeColor=#2f9e44;" vertex="1" parent="1"><mxGeometry x="40" y="200" width="200" height="60" as="geometry"/></mxCell>
+        <mxCell id="adapter" value="〔整合介面〕&lt;br&gt;〔對接對象〕" style="rounded=1;whiteSpace=wrap;fillColor=#fff4e6;strokeColor=#e67700;" vertex="1" parent="1"><mxGeometry x="40" y="300" width="200" height="60" as="geometry"/></mxCell>
+        <mxCell id="data" value="〔資料庫或儲存〕&lt;br&gt;〔用途〕" style="shape=cylinder3;whiteSpace=wrap;fillColor=#f8f9fa;strokeColor=#868e96;" vertex="1" parent="1"><mxGeometry x="320" y="300" width="180" height="70" as="geometry"/></mxCell>
+        <mxCell id="ext" value="〔外部系統〕" style="rounded=1;whiteSpace=wrap;fillColor=#f3d9fa;strokeColor=#862e9c;" vertex="1" parent="1"><mxGeometry x="620" y="300" width="180" height="60" as="geometry"/></mxCell>
+        <mxCell id="e1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;" edge="1" parent="1" source="ui" target="svc"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e2" value="〔資料流〕" style="edgeStyle=orthogonalEdgeStyle;rounded=0;" edge="1" parent="1" source="svc" target="adapter"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;" edge="1" parent="1" source="adapter" target="ext"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;dashed=1;" edge="1" parent="1" source="svc" target="data"><mxGeometry relative="1" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
 ```
 
+- 顏色對應圖例：前端 `#e7f5ff`／`#1971c2`、後端 `#d3f9d8`／`#2f9e44`、整合 `#fff4e6`／`#e67700`、基建 `#f8f9fa`／`#868e96`、外部 `#f3d9fa`／`#862e9c`；可選路徑加 `dashed=1`
 - 圖例：前端（藍）／後端（綠）／整合（橙）／基建（灰）／外部（紫）
 
 ### 2.2 Functional Design Solution（功能設計方案）
@@ -146,27 +140,36 @@ graph LR
 - **第三方服務**：<名稱、用途、授權由邊個負責>
 - **提供方**：<環境與資源由客戶方抑或服務提供方負責>
 
-- **圖 3 — 基礎設施拓撲圖**
+- **圖 3 — 基礎設施拓撲圖**（draw.io；源檔存 `docs/proposal/assets/<client>-<project>/fig-3-infrastructure-topology.drawio`）
 
-```mermaid
-graph TB
-    subgraph site["〔環境邊界〕"]
-        lb["〔入口或負載平衡〕"]
-        subgraph appZone["應用區"]
-            appNode["〔應用節點〕<br/>〔規格〕"]
-        end
-        subgraph dataZone["資料區"]
-            dbNode[("〔主庫〕<br/>〔用途〕")]
-            fsNode["〔儲存〕<br/>〔用途〕"]
-        end
-    end
-    third["〔外部或第三方服務〕"]
-    endUser["〔使用者〕"]
-    endUser --> lb --> appNode
-    appNode --> dbNode
-    appNode --> fsNode
-    appNode --> third
+```xml
+<mxfile host="app.diagrams.net">
+  <diagram name="圖 3 基礎設施拓撲圖">
+    <mxGraphModel dx="1422" dy="798" grid="1" page="1" pageWidth="1169" pageHeight="826">
+      <root>
+        <mxCell id="0"/><mxCell id="1" parent="0"/>
+        <!-- 環境邊界用大 container；網絡區段（應用區／資料區）用嵌套 container -->
+        <mxCell id="site" value="〔環境邊界〕" style="rounded=0;container=1;fillColor=none;strokeColor=#868e96;verticalAlign=top;" vertex="1" parent="1"><mxGeometry x="40" y="40" width="640" height="420" as="geometry"/></mxCell>
+        <mxCell id="lb" value="〔入口或負載平衡〕" style="rounded=1;whiteSpace=wrap;fillColor=#f8f9fa;strokeColor=#868e96;" vertex="1" parent="site"><mxGeometry x="40" y="40" width="200" height="50" as="geometry"/></mxCell>
+        <mxCell id="appZone" value="應用區" style="rounded=0;container=1;fillColor=none;strokeColor=#868e96;verticalAlign=top;" vertex="1" parent="site"><mxGeometry x="40" y="120" width="260" height="120" as="geometry"/></mxCell>
+        <mxCell id="appNode" value="〔應用節點〕&lt;br&gt;〔規格〕" style="rounded=1;whiteSpace=wrap;fillColor=#f8f9fa;strokeColor=#868e96;" vertex="1" parent="appZone"><mxGeometry x="40" y="50" width="180" height="50" as="geometry"/></mxCell>
+        <mxCell id="dataZone" value="資料區" style="rounded=0;container=1;fillColor=none;strokeColor=#868e96;verticalAlign=top;" vertex="1" parent="site"><mxGeometry x="340" y="120" width="260" height="240" as="geometry"/></mxCell>
+        <mxCell id="dbNode" value="〔主庫〕&lt;br&gt;〔用途〕" style="shape=cylinder3;whiteSpace=wrap;fillColor=#f8f9fa;strokeColor=#868e96;" vertex="1" parent="dataZone"><mxGeometry x="40" y="50" width="180" height="60" as="geometry"/></mxCell>
+        <mxCell id="fsNode" value="〔儲存〕&lt;br&gt;〔用途〕" style="rounded=1;whiteSpace=wrap;fillColor=#f8f9fa;strokeColor=#868e96;" vertex="1" parent="dataZone"><mxGeometry x="40" y="140" width="180" height="50" as="geometry"/></mxCell>
+        <mxCell id="endUser" value="〔使用者〕" style="rounded=1;whiteSpace=wrap;fillColor=#f3d9fa;strokeColor=#862e9c;" vertex="1" parent="1"><mxGeometry x="40" y="500" width="160" height="50" as="geometry"/></mxCell>
+        <mxCell id="third" value="〔外部或第三方服務〕" style="rounded=1;whiteSpace=wrap;fillColor=#f3d9fa;strokeColor=#862e9c;" vertex="1" parent="1"><mxGeometry x="560" y="500" width="180" height="50" as="geometry"/></mxCell>
+        <mxCell id="e1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;" edge="1" parent="1" source="endUser" target="lb"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;" edge="1" parent="1" source="lb" target="appNode"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;" edge="1" parent="1" source="appNode" target="dbNode"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;" edge="1" parent="1" source="appNode" target="fsNode"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;dashed=1;" edge="1" parent="1" source="appNode" target="third"><mxGeometry relative="1" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
 ```
+
+- 環境邊界＋網絡區段用容器；基建類節點用灰色系、第三方用外部紫色；箭頭標資料流方向，可選路徑加 `dashed=1`
 
 ### 2.5 System Function Screenshots（系統功能畫面）
 
@@ -250,8 +253,8 @@ graph LR
 ## 交付版差異：docs/proposal/<client>-<project>-<year>-technical-proposal-delivery.md
 
 - 同工作版**同一結構、同一章節編號**，只差五樣：
-  - 圖換成 archify 截圖引用：`![圖 N — <圖名>](assets/<client>-<project>/fig-<N>-<slug>-archify.png)`
-    刪走 mermaid code block 同所有「圖檔：／互動圖：」路徑文字（見 `diagrams.md` §4／§5）
+  - 圖換成匯出 PNG 引用：`![圖 N — <圖名>](assets/<client>-<project>/fig-<N>-<slug>.png)`
+    刪走 draw.io `.drawio` 源碼／mermaid code block 同所有「圖檔：／互動圖：」路徑文字（見 `diagrams.md` §4）
   - 刪走「待確認（內部用，交付版刪走）」整段
   - 刪走所有 `<!-- 內部：… -->` 註記 ＋ 所有 `<>` 括號位 ＋ 內部金額
   - 清走外部文件依賴（「詳見其他文件／參見附件／SOW Item N」式引用要改寫成正文內容）

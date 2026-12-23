@@ -6,7 +6,7 @@ description: dav-technical-proposal 的「Technical Proposal 實例拆解」附�
 # 實例：Technical Proposal 拆解
 
 > ⚠️ 本檔係**通用化示例**（假設客戶「示例零售集團」、項目「會員 App 改版」），唔係任何真實客戶內容 —— 用嚟示範寫法，唔可以直接交畀客。
-> ⚠️ 圖示：工作版保留 mermaid code block；**交付版 Word／PDF 改用 archify 靜態截圖，且唔印圖檔／互動版路徑**（見 `diagrams.md` §4／§5）。
+> ⚠️ 圖示：架構圖（2.1／2.4）用 draw.io `.drawio` 源檔、流程圖用 mermaid code block；**交付版 Word／PDF 改用匯出 PNG，且唔印圖檔路徑**（見 `diagrams.md` §4）。
 > 對應 skill：`dav-technical-proposal`
 
 ## 場景
@@ -71,48 +71,42 @@ description: dav-technical-proposal 的「Technical Proposal 實例拆解」附�
 - **資料流**：門市 POS 每日匯出交易檔至 SFTP → 整合層解析並對賬 → 交易服務寫入主庫並觸發積分計算 → 優惠服務於交易完成後產生個人化推薦 → 推送服務經第三方簡訊／推送閘道發送。
 - **對外接口**：對外 12 個 RESTful 接口（會員 4、交易 5、優惠 3）；對內 6 個 gRPC 接口；對 ERP 4 個 SOAP 接口（既有，不變更）。
 
-- **圖 1 — 系統架構圖**
+- **圖 1 — 系統架構圖**（draw.io；源檔 `docs/proposal/assets/example-retail-member/fig-1-system-architecture.drawio`，可匯出 png／svg／pdf）
 
-```mermaid
-graph TB
-    subgraph fe["前端層"]
-        web["響應式 Web App<br/>會員｜店員｜營運"]
-    end
-    subgraph be["後端層"]
-        member["會員服務<br/>帳戶與積分結算"]
-        recon["交易對賬服務<br/>逐筆對賬與差異標記"]
-        promo["優惠推送服務<br/>推薦與優惠券派發"]
-    end
-    subgraph intl["整合層"]
-        adapter["ERP 適配器<br/>SOAP 轉換與逾時重試"]
-    end
-    subgraph base["基建層"]
-        pg[("PostgreSQL 15<br/>交易主庫")]
-        redis[("Redis<br/>快取與分散式鎖")]
-    end
-    erp["客戶 ERP<br/>既有 SOAP 接口"]
-    msg["簡訊與推送閘道<br/>第三方服務"]
-    web --> member
-    web --> recon
-    web --> promo
-    recon --> adapter
-    adapter --> erp
-    member --> pg
-    recon --> pg
-    promo --> pg
-    recon --> redis
-    member -.->|積分結算事件| promo
-    promo --> msg
-    classDef cFe fill:#e7f5ff,stroke:#1971c2,color:#000
-    classDef cBe fill:#d3f9d8,stroke:#2f9e44,color:#000
-    classDef cInt fill:#fff4e6,stroke:#e67700,color:#000
-    classDef cBase fill:#f8f9fa,stroke:#868e96,color:#000
-    classDef cExt fill:#f3d9fa,stroke:#862e9c,color:#000
-    class web cFe
-    class member,recon,promo cBe
-    class adapter cInt
-    class pg,redis cBase
-    class erp,msg cExt
+```xml
+<mxfile host="app.diagrams.net">
+  <diagram name="圖 1 系統架構圖">
+    <mxGraphModel dx="1422" dy="798" grid="1" page="1" pageWidth="1169" pageHeight="826">
+      <root>
+        <mxCell id="0"/><mxCell id="1" parent="0"/>
+        <mxCell id="fe" value="前端層" style="rounded=0;container=1;fillColor=none;strokeColor=#1971c2;verticalAlign=top;" vertex="1" parent="1"><mxGeometry x="40" y="40" width="1080" height="120" as="geometry"/></mxCell>
+        <mxCell id="web" value="響應式 Web App&lt;br&gt;會員｜店員｜營運" style="rounded=1;whiteSpace=wrap;fillColor=#e7f5ff;strokeColor=#1971c2;" vertex="1" parent="fe"><mxGeometry x="40" y="50" width="220" height="50" as="geometry"/></mxCell>
+        <mxCell id="be" value="後端層" style="rounded=0;container=1;fillColor=none;strokeColor=#2f9e44;verticalAlign=top;" vertex="1" parent="1"><mxGeometry x="40" y="200" width="460" height="180" as="geometry"/></mxCell>
+        <mxCell id="member" value="會員服務&lt;br&gt;帳戶與積分結算" style="rounded=1;whiteSpace=wrap;fillColor=#d3f9d8;strokeColor=#2f9e44;" vertex="1" parent="be"><mxGeometry x="30" y="40" width="190" height="60" as="geometry"/></mxCell>
+        <mxCell id="recon" value="交易對賬服務&lt;br&gt;逐筆對賬與差異標記" style="rounded=1;whiteSpace=wrap;fillColor=#d3f9d8;strokeColor=#2f9e44;" vertex="1" parent="be"><mxGeometry x="240" y="40" width="190" height="60" as="geometry"/></mxCell>
+        <mxCell id="promo" value="優惠推送服務&lt;br&gt;推薦與優惠券派發" style="rounded=1;whiteSpace=wrap;fillColor=#d3f9d8;strokeColor=#2f9e44;" vertex="1" parent="be"><mxGeometry x="130" y="120" width="190" height="50" as="geometry"/></mxCell>
+        <mxCell id="intl" value="整合層" style="rounded=0;container=1;fillColor=none;strokeColor=#e67700;verticalAlign=top;" vertex="1" parent="1"><mxGeometry x="40" y="420" width="460" height="110" as="geometry"/></mxCell>
+        <mxCell id="adapter" value="ERP 適配器&lt;br&gt;SOAP 轉換與逾時重試" style="rounded=1;whiteSpace=wrap;fillColor=#fff4e6;strokeColor=#e67700;" vertex="1" parent="intl"><mxGeometry x="30" y="40" width="200" height="50" as="geometry"/></mxCell>
+        <mxCell id="base" value="基建層" style="rounded=0;container=1;fillColor=none;strokeColor=#868e96;verticalAlign=top;" vertex="1" parent="1"><mxGeometry x="40" y="570" width="460" height="130" as="geometry"/></mxCell>
+        <mxCell id="pg" value="PostgreSQL 15&lt;br&gt;交易主庫" style="shape=cylinder3;whiteSpace=wrap;fillColor=#f8f9fa;strokeColor=#868e96;" vertex="1" parent="base"><mxGeometry x="30" y="40" width="180" height="70" as="geometry"/></mxCell>
+        <mxCell id="redis" value="Redis&lt;br&gt;快取與分散式鎖" style="shape=cylinder3;whiteSpace=wrap;fillColor=#f8f9fa;strokeColor=#868e96;" vertex="1" parent="base"><mxGeometry x="240" y="40" width="180" height="70" as="geometry"/></mxCell>
+        <mxCell id="erp" value="客戶 ERP&lt;br&gt;既有 SOAP 接口" style="rounded=1;whiteSpace=wrap;fillColor=#f3d9fa;strokeColor=#862e9c;" vertex="1" parent="1"><mxGeometry x="620" y="440" width="200" height="60" as="geometry"/></mxCell>
+        <mxCell id="msg" value="簡訊與推送閘道&lt;br&gt;第三方服務" style="rounded=1;whiteSpace=wrap;fillColor=#f3d9fa;strokeColor=#862e9c;" vertex="1" parent="1"><mxGeometry x="620" y="570" width="200" height="60" as="geometry"/></mxCell>
+        <mxCell id="e1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;" edge="1" parent="1" source="web" target="member"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;" edge="1" parent="1" source="web" target="recon"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;" edge="1" parent="1" source="web" target="promo"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;" edge="1" parent="1" source="recon" target="adapter"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;" edge="1" parent="1" source="adapter" target="erp"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;" edge="1" parent="1" source="member" target="pg"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;" edge="1" parent="1" source="recon" target="pg"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e8" style="edgeStyle=orthogonalEdgeStyle;rounded=0;" edge="1" parent="1" source="promo" target="pg"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e9" style="edgeStyle=orthogonalEdgeStyle;rounded=0;" edge="1" parent="1" source="recon" target="redis"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e10" value="積分結算事件" style="edgeStyle=orthogonalEdgeStyle;rounded=0;dashed=1;" edge="1" parent="1" source="member" target="promo"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e11" style="edgeStyle=orthogonalEdgeStyle;rounded=0;" edge="1" parent="1" source="promo" target="msg"><mxGeometry relative="1" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
 ```
 
 - 圖例：前端（藍）／後端（綠）／整合（橙）／基建（灰）／外部系統（紫）。
@@ -170,32 +164,37 @@ graph LR
 - **第三方服務**：簡訊閘道與推送閘道各一項，由客戶方簽訂帳戶；授權費用不包含於本項目。
 - **提供方**：伺服器、儲存、網絡與容器平台由客戶方提供；部署與調校由服務提供方負責。
 
-- **圖 3 — 基礎設施拓撲圖**
+- **圖 3 — 基礎設施拓撲圖**（draw.io；源檔 `docs/proposal/assets/example-retail-member/fig-3-infrastructure-topology.drawio`）
 
-```mermaid
-graph TB
-    subgraph site["客戶機房"]
-        lb["負載平衡<br/>TLS 終止"]
-        subgraph appZone["Kubernetes 叢集"]
-            appNode["應用節點 × 4<br/>會員｜對賬｜優惠｜整合"]
-            workerNode["排程與推送節點 × 2<br/>積分計算與訊息派發"]
-        end
-        subgraph dataZone["資料區"]
-            dbNode[("PostgreSQL 15<br/>主庫與讀副本")]
-            fsNode["備份儲存<br/>每日快照"]
-        end
-    end
-    erp["客戶 ERP<br/>總部既有系統"]
-    msg["第三方閘道<br/>簡訊與推送"]
-    endUser["使用者<br/>會員｜店員｜營運"]
-    endUser --> lb
-    lb --> appNode
-    lb --> workerNode
-    appNode --> dbNode
-    workerNode --> dbNode
-    dbNode --> fsNode
-    appNode -->|SOAP| erp
-    workerNode -->|HTTPS| msg
+```xml
+<mxfile host="app.diagrams.net">
+  <diagram name="圖 3 基礎設施拓撲圖">
+    <mxGraphModel dx="1422" dy="798" grid="1" page="1" pageWidth="1169" pageHeight="826">
+      <root>
+        <mxCell id="0"/><mxCell id="1" parent="0"/>
+        <mxCell id="site" value="客戶機房" style="rounded=0;container=1;fillColor=none;strokeColor=#868e96;verticalAlign=top;" vertex="1" parent="1"><mxGeometry x="40" y="40" width="720" height="420" as="geometry"/></mxCell>
+        <mxCell id="lb" value="負載平衡&lt;br&gt;TLS 終止" style="rounded=1;whiteSpace=wrap;fillColor=#f8f9fa;strokeColor=#868e96;" vertex="1" parent="site"><mxGeometry x="40" y="40" width="180" height="50" as="geometry"/></mxCell>
+        <mxCell id="appZone" value="Kubernetes 叢集" style="rounded=0;container=1;fillColor=none;strokeColor=#868e96;verticalAlign=top;" vertex="1" parent="site"><mxGeometry x="40" y="120" width="320" height="130" as="geometry"/></mxCell>
+        <mxCell id="appNode" value="應用節點 × 4&lt;br&gt;會員｜對賬｜優惠｜整合" style="rounded=1;whiteSpace=wrap;fillColor=#f8f9fa;strokeColor=#868e96;" vertex="1" parent="appZone"><mxGeometry x="20" y="40" width="280" height="35" as="geometry"/></mxCell>
+        <mxCell id="workerNode" value="排程與推送節點 × 2&lt;br&gt;積分計算與訊息派發" style="rounded=1;whiteSpace=wrap;fillColor=#f8f9fa;strokeColor=#868e96;" vertex="1" parent="appZone"><mxGeometry x="20" y="80" width="280" height="35" as="geometry"/></mxCell>
+        <mxCell id="dataZone" value="資料區" style="rounded=0;container=1;fillColor=none;strokeColor=#868e96;verticalAlign=top;" vertex="1" parent="site"><mxGeometry x="400" y="120" width="280" height="260" as="geometry"/></mxCell>
+        <mxCell id="dbNode" value="PostgreSQL 15&lt;br&gt;主庫與讀副本" style="shape=cylinder3;whiteSpace=wrap;fillColor=#f8f9fa;strokeColor=#868e96;" vertex="1" parent="dataZone"><mxGeometry x="40" y="50" width="200" height="70" as="geometry"/></mxCell>
+        <mxCell id="fsNode" value="備份儲存&lt;br&gt;每日快照" style="rounded=1;whiteSpace=wrap;fillColor=#f8f9fa;strokeColor=#868e96;" vertex="1" parent="dataZone"><mxGeometry x="40" y="160" width="200" height="60" as="geometry"/></mxCell>
+        <mxCell id="erp" value="客戶 ERP&lt;br&gt;總部既有系統" style="rounded=1;whiteSpace=wrap;fillColor=#f3d9fa;strokeColor=#862e9c;" vertex="1" parent="1"><mxGeometry x="840" y="200" width="200" height="60" as="geometry"/></mxCell>
+        <mxCell id="msg" value="第三方閘道&lt;br&gt;簡訊與推送" style="rounded=1;whiteSpace=wrap;fillColor=#f3d9fa;strokeColor=#862e9c;" vertex="1" parent="1"><mxGeometry x="840" y="300" width="200" height="60" as="geometry"/></mxCell>
+        <mxCell id="endUser" value="使用者&lt;br&gt;會員｜店員｜營運" style="rounded=1;whiteSpace=wrap;fillColor=#f3d9fa;strokeColor=#862e9c;" vertex="1" parent="1"><mxGeometry x="40" y="520" width="200" height="60" as="geometry"/></mxCell>
+        <mxCell id="e1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;" edge="1" parent="1" source="endUser" target="lb"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;" edge="1" parent="1" source="lb" target="appNode"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;" edge="1" parent="1" source="lb" target="workerNode"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;" edge="1" parent="1" source="appNode" target="dbNode"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;" edge="1" parent="1" source="workerNode" target="dbNode"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;" edge="1" parent="1" source="dbNode" target="fsNode"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e7" value="SOAP" style="edgeStyle=orthogonalEdgeStyle;rounded=0;" edge="1" parent="1" source="appNode" target="erp"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e8" value="HTTPS" style="edgeStyle=orthogonalEdgeStyle;rounded=0;" edge="1" parent="1" source="workerNode" target="msg"><mxGeometry relative="1" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
 ```
 
 ### 2.5 System Function Screenshots（系統功能畫面）
