@@ -23,7 +23,7 @@ description: >-
 
 ## 流程（Step 1-5）
 
-- **Step 1 定位交付格式與語言（先問）**：**第一步用 `ask_user_question` 問交付語言**（中文／英文／雙語，⭐ 推薦跟客戶慣用語言）；`Quotation` 跟該語言，Excel 固定三張 sheet；＋ 產出路徑；除非用戶明確只要 md；參考 `reference.md` §6／§7／§8
+- **Step 1 定位交付格式與語言**：用 `ask_user_question` 問交付語言（中文／英文／雙語）；`Quotation` 跟該語言、Excel 三張 sheet；參考 `reference.md` §6／§7／§8
 - **Step 2 多輪提問**：6 核心維度必問 ＋ 觸發咗嘅補充維度；每輪 1 題、2-4 選項、⭐ 推薦放第 1；答案即落點；參考 `reference.md` §1／§2
 - **Step 3 成熟度 gate**：涵蓋率／清晰度／可行性 3 維度 ≥2 先寫；任一 = 0 繼續問；參考 `reference.md` §3
 - **Step 4 生成 SOW 內容**：按 Item 類型寫（做咩 ＋ 包含咩 ＋ 數量上限）；自家產品拆授權／部署調試兩個 Item；模組型用 A./B./C./D. 分塊寫入 Description；參考 `templates/sow-format.md`
@@ -36,7 +36,8 @@ description: >-
 - **每 Item 必含「做咩 ＋ 包含咩」；服務 Item 必含量上限；自家產品必拆授權＋部署調試** — 例外：無；限制：寫唔出上限 → 標「待確認」，唔准自己作；自家產品混寫同一 Item → 交付前必拆
 - **Assumption 三類必寫 ＋ 通用排除條款**（環境／計算基準／商業假設／未列明事項）— 例外：純產品功能型可簡化；限制：唔准只寫「客戶提供環境」；必附未列明服務排除條款（§5）
 - **語言先問；Quotation 跟該語言，SOW 中文內文一律書面語** — 例外：無；限制：觸發即問（V01）、唔准口語字眼（對照 `reference.md` §8 清單）、唔准中英無規則夾雜
-- **Excel 必出，跟固定格式（產生器寫入）；Item 編號同報價雙向對齊** — 例外：用戶明確只要 md（對話註明）；限制：三張 sheet（`Quotation` 跟用戶語言／`SOW Details` 英文／`SOW Details CN` 中文書面語）、無 `Module`／`Mandays` 欄、`SOW Details*` 只 `#`／`Item`／`Description`（一 Item 一行）；版位／樣式／JSON 欄位／驗證見 `templates/excel-format.md`，一律用 `templates/build_sow_xlsx.py` 產生；唔一致 → 先問用戶
+- **Excel 必出，跟固定格式（產生器寫入）；Item 編號同報價雙向對齊** — 例外：用戶明確只要 md（對話註明）；限制：三張 sheet（`Quotation` 跟用戶語言／
+  `SOW Details` 英文／`SOW Details CN` 中文書面語）、無 `Module`／`Mandays` 欄；版位／JSON／驗證見 `templates/excel-format.md`
 - **金額與定價唔由本 skill 決定** — 例外：用戶明確要求；限制：只寫工作量（mandays）同數量上限
 - **改規範自查行數上限（V03）** — 例外：無；限制：主檔 ≤50／子檔 ≤150／context ≤400；代碼品質走同套 `dav-developer` skill
 
