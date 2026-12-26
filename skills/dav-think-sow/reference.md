@@ -88,32 +88,25 @@ description: dav-think-sow 的「6 核心維度／補充維度／成熟度評估
 
 ## §6 寫入 Excel（預設必出；跟固定 template）
 
-- **預設**：每次產出 SOW md 時，**同時**產出 `docs/sow/<client>-<project>-<year>-sow.xlsx`，結構必須跟用戶提供之 Excel template（以最新 template 為準）
+- **預設**：每次產出 SOW md 時，**同時**產出 `docs/sow/<client>-<project>-<year>-sow.xlsx`；一律用產生器寫入，唔手改格
+- **產生器**：`templates/build_sow_xlsx.py`（輸入 JSON，`lang` 決定 Quotation 語言）→ 版位／樣式常量／JSON 欄位／驗證清單見 **`templates/excel-format.md`**；匿名樣板 `templates/sow-xlsx-template.xlsx`
 - **例外**：用戶明確只要 markdown、不要 Excel → 可省略，並在對話註明
-- **固定 sheets（順序）**
-  1. `Quotation` — 報價支援頁：**結構跟 template 保留**（客戶、區域、貨幣等表頭；明細列 `Item`／`Description`／`Man day`／`SKU`）；
-     Description 用 `<Ref. to SOW Detail - Item N>` 對齊 SOW Details 編號（可按服務拆 1.1／1.2…）；`Man day` 可留空待用戶填
-  2. `SOW Details` — 英文版範圍明細
-  3. `SOW Details CN` — 中文書面語版範圍明細（對外中文以此為準）
-- **`SOW Details`／`SOW Details CN` 固定欄位（只有四欄）**：`#`｜`Item`｜`Description`｜`Mandays`
-  - **徹底唔開 `Module` 欄**：套用 template 後若仍有 `Module` 欄，必須整欄刪除（`delete_cols`），唔係清空內容
-  - **一個 Item 一行**：`#`／`Item`／`Description` 同列填寫；唔再按模組拆多行
-  - `Description`：職責說明 ＋ `A.`／`B.`／`C.`／`D.` 分塊（塊內 `-` 列點）＋ 交付物 ＋ 數量上限／限制；儲存格內換行；唔用 markdown 表格／`**` 粗體標記
-  - `Mandays`：**一律留空**，畀用戶自己評估填寫；唔寫「待確認」／`TBD`／數字／SUM
-- **自家產品** — 授權與部署調試分兩個 Item；Item 名標註「（Software License）」與「（Deployment & Setup）」；
-  `Quotation` 分別 `<Ref. to SOW Detail - Item N>`
-- **寫入／套用 template**：先複製 template 再覆寫內容，保留樣式；若寫入客戶既有報價簿，先確認路徑＋sheet＋欄位，
-  `data_only=True`／`False` 各讀一次，**唔准覆蓋有公式嘅格**；Sheet 唔存在 → 先問用戶
-- **唔寫金額**；寫後必驗：三個 sheet 齊、Item 編號同 md／Quotation 引用一致、CN／EN **Item 列數對齊**、兩邊皆無 `Module` 欄、`Mandays` 全空
+- **固定 sheets（三張，一定出）**：`Quotation`（報價支援頁，**跟用戶語言**）→ `SOW Details`（永遠英文）→ `SOW Details CN`（永遠中文書面語）；觸發時（Step 1）必先問用戶交付語言，未答唔動筆
+- **`SOW Details` 只有三欄**：`#`｜`Item`｜`Description`（**冇 `Module`／`Mandays` 欄**；一個 Item 一行；Description 用 `A.`／`B.`／`C.` 分塊、格內換行、唔用 markdown 粗體）
+- **`Quotation`**：表頭 `Item`／`Description`／`Man day`／`SKU`／`Optional`；分類列（淺灰底 ＋ 紅字分類名）＋ 子項列（`1.1` 形式）＋ Ref. 列 `<Ref. to SOW Detail - Item N>`；`Grand Total (Man-days)` 用 `=SUM(...)`；下接 Assumption 表（`#`／`Description`）
+- **man day 只喺 `Quotation`**：`SOW Details` 唔重複工作量；未定 → 先同客戶確認，唔准自己作
+- **自家產品** — 授權與部署調試分兩個 Item；Item 名標註「（Software License）」與「（Deployment & Setup）」；`Quotation` 分別 `<Ref. to SOW Detail - Item N>`
+- **寫入客戶既有報價簿**：先確認路徑＋sheet＋欄位，`data_only=True`／`False` 各讀一次，**唔准覆蓋有公式嘅格**；Sheet 唔存在 → 先問用戶
+- **唔寫金額**；寫後必驗：sheet 齊、Ref. 同 `#` 一對一對齊、冇 `Module`／`Mandays` 欄、Grand Total 公式覆蓋全部子項
 
 ## §7 交付格式與語言
 
-- **語言** — 跟目標客戶／報價文件語言；用戶可指定
+- **語言** — 跟目標客戶／報價文件語言；**觸發時必先問用戶交付語言**（V01 一題）：`Quotation` 跟該語言，`SOW Details` 固定英文、`SOW Details CN` 固定中文書面語（見 §6）
 - **中文寫法** — SOW 內文一律用書面語（禁用字眼對照見 §8）；對話同提問可用口語
 - **產出三份（預設）**
   - 工作版：含「待確認」、內部註記、假設草案 → `docs/sow/<client>-<project>-<year>-sow.md`
   - 交付版：淨留對外文字（去走待確認同內部註記）→ `docs/sow/<client>-<project>-<year>-sow-delivery.md`
-  - Excel：跟 template → `docs/sow/<client>-<project>-<year>-sow.xlsx`（`Quotation`／`SOW Details`／`SOW Details CN`；見 §6）
+  - Excel：跟 template 產生器 → `docs/sow/<client>-<project>-<year>-sow.xlsx`（`Quotation`／`SOW Details`／`SOW Details CN` 三張；見 §6）
 - **命名** — 檔名用客戶 ＋ 項目 ＋ 年份，例如 `wynn-ai-muse-2026-sow.md`／`.xlsx`
 - **唔寫死金額** — 只寫工作量（mandays）同數量上限；定價屬報價流程
 
@@ -143,7 +136,7 @@ description: dav-think-sow 的「6 核心維度／補充維度／成熟度評估
 - Item 編號同報價或同其他文件雙向對得上
 - 冇寫未同客戶確認嘅承諾（日期、數量、效能指標）；「待確認」有列出 ＋ 冇自己作
 - 中文內文全部書面語（逐句對照 §8 禁用字眼清單）；英文只留專有名詞
-- md Description 用 `A.`／`B.`／`C.`／`D.` 分塊；Excel 版同樣把分塊寫入同一格 `Description`（**無 Module 欄**；一個 Item 一行；`Mandays` 留空）
+- md Description 用 `A.`／`B.`／`C.`／`D.` 分塊；Excel 三張 sheet 齊（`Quotation` 跟用戶語言／`SOW Details` 英文／`SOW Details CN` 中文）、`SOW Details*` 三欄、冇 `Module`／`Mandays`、`Quotation` 的 Ref. 同 `#` 一對一對齊
 - 自家產品已拆成「授權」＋「部署與調試」兩個 Item，各自對應報價表獨立行項
 - 授權 Item 寫明授權數量、年期、升級／續約；部署 Item 寫明交付物 ＋ 工作量（mandays）
 - 語言一致、冇中英無規則夾雜；冇寫死金額
